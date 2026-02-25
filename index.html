@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Matrice de Rendement Multiple (MRM) — Management Régénératif</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+:root{--green-dark:#1B5E20;--green-med:#2E7D32;--green-light:#E8F5E9;--green-accent:#4CAF50;--teal:#00695C;--teal-light:#E0F2F1;--orange:#E65100;--orange-light:#FFF3E0;--blue:#1565C0;--blue-light:#E3F2FD;--purple:#6A1B9A;--purple-light:#F3E5F5;--gold:#F57F17;--gold-light:#FFFDE7;--red:#C62828;--red-light:#FFEBEE;--gray-900:#212121;--gray-700:#424242;--gray-500:#757575;--gray-300:#BDBDBD;--gray-200:#E0E0E0;--gray-100:#F5F5F5;--white:#FFFFFF;--shadow-md:0 4px 16px rgba(0,0,0,0.1);--radius:14px;--radius-sm:8px}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'DM Sans',sans-serif;background:#f4f7f4;color:var(--gray-700);min-height:100vh;line-height:1.6}
+.header{background:linear-gradient(135deg,var(--green-dark) 0%,#004D40 100%);padding:36px 24px 44px;text-align:center;position:relative;overflow:hidden}
+.header::before{content:'';position:absolute;inset:0;background:url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.03'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E")}
+.header *{position:relative;z-index:1}
+.header-badge{display:inline-block;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.15);padding:5px 18px;border-radius:100px;font-size:11px;letter-spacing:2px;text-transform:uppercase;color:rgba(255,255,255,.7);margin-bottom:16px}
+.header h1{font-family:'DM Serif Display',serif;font-size:clamp(26px,5vw,42px);color:var(--white);margin-bottom:6px;letter-spacing:-.5px}
+.header .tagline{color:rgba(255,255,255,.6);font-size:14px;max-width:620px;margin:0 auto}
+.main{max-width:1040px;margin:-20px auto 60px;padding:0 16px;position:relative;z-index:2}
+.card{background:var(--white);border-radius:var(--radius);box-shadow:var(--shadow-md);margin-bottom:20px;overflow:hidden;border:1px solid rgba(0,0,0,.04)}
+.card-header{padding:18px 24px;border-bottom:1px solid var(--gray-100);display:flex;align-items:center;gap:12px}
+.card-header .icon{width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.card-header h2{font-family:'DM Serif Display',serif;font-size:19px;color:var(--gray-900)}
+.card-header .subtitle{font-size:12px;color:var(--gray-500)}
+.card-body{padding:24px}
+.intro-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:16px}
+.intro-box{padding:14px 16px;border-radius:var(--radius-sm);border-left:4px solid;font-size:13px}
+.intro-box strong{display:block;font-size:14px;margin-bottom:2px}
+.ib-1{background:var(--orange-light);border-color:var(--orange)}.ib-1 strong{color:var(--orange)}
+.ib-2{background:var(--blue-light);border-color:var(--blue)}.ib-2 strong{color:var(--blue)}
+.ib-3{background:var(--purple-light);border-color:var(--purple)}.ib-3 strong{color:var(--purple)}
+.ib-4{background:var(--teal-light);border-color:var(--teal)}.ib-4 strong{color:var(--teal)}
+.add-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.add-row input{flex:1;min-width:200px;padding:12px 16px;border:2px solid var(--gray-200);border-radius:var(--radius-sm);font-family:inherit;font-size:15px;color:var(--gray-900);transition:border-color .2s}
+.add-row input:focus{outline:none;border-color:var(--green-accent);box-shadow:0 0 0 3px rgba(76,175,80,.1)}
+.add-row input::placeholder{color:var(--gray-300)}
+.btn{padding:12px 22px;border-radius:var(--radius-sm);font-family:inherit;font-weight:600;font-size:13px;cursor:pointer;border:none;transition:all .2s;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.btn:hover{transform:translateY(-1px);box-shadow:0 2px 8px rgba(0,0,0,.1)}
+.btn-primary{background:var(--green-dark);color:var(--white)}.btn-primary:hover{background:var(--green-med)}
+.btn-ghost{background:transparent;color:var(--gray-500);border:1px solid var(--gray-200)}.btn-ghost:hover{background:var(--gray-100);color:var(--gray-700)}
+.btn-danger{background:var(--red-light);color:var(--red)}.btn-danger:hover{background:#FFCDD2}
+.btn-export{background:var(--blue);color:var(--white)}.btn-export:hover{background:#1976D2}
+.btn-sm{padding:6px 12px;font-size:12px}
+.btn-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
+.matrix-wrapper{overflow-x:auto;margin-top:16px}
+.matrix{width:100%;border-collapse:separate;border-spacing:0;font-size:14px}
+.matrix thead th{padding:12px 10px;font-weight:700;font-size:12px;letter-spacing:.5px;text-transform:uppercase;text-align:center;border-bottom:3px solid var(--green-dark);background:var(--white)}
+.matrix thead th:first-child{text-align:left;min-width:180px}
+.matrix thead .col-ind{color:var(--orange)}.matrix thead .col-equ{color:var(--blue)}.matrix thead .col-org{color:var(--purple)}.matrix thead .col-eco{color:var(--teal)}.matrix thead .col-total{color:var(--green-dark)}
+.matrix tbody tr{transition:background .15s}.matrix tbody tr:hover{background:var(--gray-100)}
+.matrix tbody td{padding:8px 6px;text-align:center;border-bottom:1px solid var(--gray-100);vertical-align:middle}
+.matrix tbody td:first-child{text-align:left;padding-left:12px;font-weight:500;color:var(--gray-900)}
+.matrix tbody td select{width:56px;padding:8px 4px;border:2px solid var(--gray-200);border-radius:6px;font-family:inherit;font-size:16px;font-weight:700;text-align:center;cursor:pointer;transition:border-color .2s;background:var(--white);appearance:none;-webkit-appearance:none}
+.matrix tbody td select:focus{outline:none;border-color:var(--green-accent)}
+.sel-ind{color:var(--orange)!important}.sel-equ{color:var(--blue)!important}.sel-org{color:var(--purple)!important}.sel-eco{color:var(--teal)!important}
+.cell-total{font-family:'DM Serif Display',serif;font-size:24px;font-weight:700;min-width:60px}
+.total-high{color:#2E7D32}.total-mid{color:#EF6C00}.total-low{color:#C62828}
+.verdict-badge{display:inline-block;padding:4px 10px;border-radius:100px;font-size:10px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;white-space:nowrap}
+.vb-high{background:var(--green-light);color:#2E7D32}.vb-mid{background:var(--orange-light);color:#EF6C00}.vb-low{background:var(--red-light);color:#C62828}
+.bar-mini{display:flex;gap:2px;align-items:flex-end;height:32px;min-width:80px;justify-content:center}
+.bar-mini .bar-segment{width:12px;border-radius:3px 3px 0 0;transition:height .3s;min-height:2px}
+.bar-mini .bar-1{background:var(--orange)}.bar-mini .bar-2{background:var(--blue)}.bar-mini .bar-3{background:var(--purple)}.bar-mini .bar-4{background:var(--teal)}
+.del-btn{background:none;border:none;cursor:pointer;color:var(--gray-300);font-size:16px;padding:4px;transition:color .2s}.del-btn:hover{color:var(--red)}
+.action-name-input{border:none;border-bottom:2px dashed var(--gray-200);padding:6px 4px;font-family:inherit;font-size:14px;font-weight:500;color:var(--gray-900);width:100%;background:transparent;transition:border-color .2s}
+.action-name-input:focus{outline:none;border-color:var(--green-accent);border-style:solid}
+.detail-panel{display:none;background:var(--gray-100);border-radius:var(--radius-sm);padding:20px;margin-top:16px;animation:slideDown .3s ease}
+.detail-panel.visible{display:block}
+@keyframes slideDown{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:translateY(0)}}
+.detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.detail-item{padding:12px;border-radius:6px;border-left:3px solid}
+.detail-item label{display:block;font-weight:700;font-size:12px;text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px}
+.detail-item textarea{width:100%;padding:8px 10px;border:1px solid rgba(0,0,0,.08);border-radius:6px;font-family:inherit;font-size:13px;background:var(--white);resize:vertical;min-height:48px}
+.detail-item textarea:focus{outline:none;border-color:var(--green-accent)}
+.di-1{background:var(--orange-light);border-color:var(--orange)}.di-1 label{color:var(--orange)}
+.di-2{background:var(--blue-light);border-color:var(--blue)}.di-2 label{color:var(--blue)}
+.di-3{background:var(--purple-light);border-color:var(--purple)}.di-3 label{color:var(--purple)}
+.di-4{background:var(--teal-light);border-color:var(--teal)}.di-4 label{color:var(--teal)}
+.detail-context{margin-bottom:12px}
+.detail-context textarea{width:100%;padding:10px;border:1px solid var(--gray-200);border-radius:6px;font-family:inherit;font-size:13px;background:var(--white);resize:vertical;min-height:48px}
+.summary-panel{background:linear-gradient(135deg,var(--green-dark) 0%,#004D40 100%);border-radius:var(--radius);padding:28px;color:var(--white);display:flex;align-items:center;gap:32px;flex-wrap:wrap;position:relative;overflow:hidden}
+.summary-panel::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 80% 20%,rgba(255,255,255,.08) 0%,transparent 60%)}
+.summary-panel *{position:relative}
+.summary-left{text-align:center;min-width:120px}
+.summary-count{font-family:'DM Serif Display',serif;font-size:48px;line-height:1}
+.summary-label{font-size:12px;opacity:.6;text-transform:uppercase;letter-spacing:1px;margin-top:4px}
+.summary-stats{flex:1;display:flex;gap:20px;flex-wrap:wrap}
+.summary-stat{text-align:center}
+.summary-stat .val{font-family:'DM Serif Display',serif;font-size:28px}
+.summary-stat .lbl{font-size:11px;opacity:.6;text-transform:uppercase;letter-spacing:.5px}
+.boost-box{padding:16px 20px;border-radius:var(--radius-sm);margin-top:16px;font-size:13px;display:none}
+.boost-box.visible{display:block;animation:slideDown .3s ease}
+.boost-box ul{margin:8px 0 0 20px}.boost-box li{margin-bottom:4px}
+.boost-high{background:var(--green-light);color:var(--green-dark);border:1px solid #A5D6A7}
+.boost-mid{background:var(--orange-light);color:var(--orange);border:1px solid #FFCC80}
+.boost-low{background:var(--red-light);color:var(--red);border:1px solid #EF9A9A}
+.empty-state{text-align:center;padding:40px 20px;color:var(--gray-500)}
+.empty-state .empty-icon{font-size:48px;margin-bottom:12px;opacity:.3}
+.empty-state p{font-size:14px}
+.footer{text-align:center;padding:32px 16px;font-size:12px;color:var(--gray-500)}
+@media print{body{background:white!important}.header{-webkit-print-color-adjust:exact;print-color-adjust:exact}.no-print{display:none!important}.card{box-shadow:none;border:1px solid #ddd;break-inside:avoid}.summary-panel{-webkit-print-color-adjust:exact;print-color-adjust:exact}.main{margin-top:0}}
+@media(max-width:700px){.header{padding:24px 16px 32px}.card-body{padding:16px}.detail-grid{grid-template-columns:1fr}.summary-panel{flex-direction:column;text-align:center;padding:20px}.btn-row{flex-direction:column}.btn{width:100%;justify-content:center}.intro-grid{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<div class="header">
+  <div class="header-badge">Chapitre 6 — Permaculture organisationnelle</div>
+  <h1>Matrice de Rendement Multiple</h1>
+  <p class="tagline">Comparez vos actions et identifiez celles qui cr&eacute;ent de la valeur &agrave; tous les niveaux</p>
+</div>
+<div class="main">
+  <div class="card">
+    <div class="card-header">
+      <div class="icon" style="background:var(--green-light);color:var(--green-dark);">&#x1F333;</div>
+      <div><h2>Le principe permacole</h2><div class="subtitle">Chaque action doit g&eacute;n&eacute;rer de la valeur &agrave; 4 niveaux minimum</div></div>
+    </div>
+    <div class="card-body">
+      <p style="font-size:14px;margin-bottom:16px;">En permaculture, un arbre fruitier ne produit pas que des fruits : il fait de l'ombre, structure le sol, nourrit le compost et attire les pollinisateurs. <strong>Appliquez ce principe &agrave; vos d&eacute;cisions manag&eacute;riales.</strong></p>
+      <div class="intro-grid">
+        <div class="intro-box ib-1"><strong>&#x1F331; Individu</strong>Fait-elle grandir les personnes ?</div>
+        <div class="intro-box ib-2"><strong>&#x1F465; &Eacute;quipe</strong>Renforce-t-elle le collectif ?</div>
+        <div class="intro-box ib-3"><strong>&#x1F3E2; Organisation</strong>Contribue-t-elle aux objectifs ?</div>
+        <div class="intro-box ib-4"><strong>&#x1F30D; &Eacute;cosyst&egrave;me</strong>Rayonne-t-elle au-del&agrave; ?</div>
+      </div>
+      <p style="font-size:13px;color:var(--gray-500);">Score &lt; 12/20 &#x2192; &agrave; retravailler &nbsp;|&nbsp; 12-15 &#x2192; perfectible &nbsp;|&nbsp; 16+ &#x2192; haut rendement. Objectif : moins d'actions, mais chacune sert 4 niveaux.</p>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <div class="icon" style="background:var(--green-light);color:var(--green-dark);">&#x2696;</div>
+      <div><h2>La Matrice</h2><div class="subtitle">Ajoutez vos actions et notez chaque niveau de 0 &agrave; 5</div></div>
+    </div>
+    <div class="card-body">
+      <div class="add-row no-print">
+        <input type="text" id="newActionInput" placeholder="Nommez une action pr&eacute;cise (ex : cr&eacute;er une guilde Architecture)" onkeydown="if(event.key==='Enter')addAction()">
+        <button class="btn btn-primary" onclick="addAction()">&#x271A; Ajouter</button>
+      </div>
+      <div class="matrix-wrapper">
+        <div id="emptyState" class="empty-state"><div class="empty-icon">&#x1F4CB;</div><p>Ajoutez votre premi&egrave;re action pour remplir la matrice.</p></div>
+        <table class="matrix" id="matrixTable" style="display:none;">
+          <thead><tr>
+            <th style="min-width:180px;">Action</th>
+            <th class="col-ind">&#x1F331; Individu</th>
+            <th class="col-equ">&#x1F465; &Eacute;quipe</th>
+            <th class="col-org">&#x1F3E2; Org.</th>
+            <th class="col-eco">&#x1F30D; &Eacute;co.</th>
+            <th class="col-total">Total</th>
+            <th>Verdict</th>
+            <th>Visuel</th>
+            <th class="no-print" style="width:40px;"></th>
+          </tr></thead>
+          <tbody id="matrixBody"></tbody>
+        </table>
+      </div>
+      <div class="summary-panel" id="summaryPanel" style="display:none;margin-top:20px;">
+        <div class="summary-left"><div class="summary-count" id="sumCount">0</div><div class="summary-label">actions</div></div>
+        <div class="summary-stats">
+          <div class="summary-stat"><div class="val" id="sumAvg">&mdash;</div><div class="lbl">score moyen</div></div>
+          <div class="summary-stat"><div class="val" id="sumBest">&mdash;</div><div class="lbl">meilleur</div></div>
+          <div class="summary-stat"><div class="val" id="sumHigh">0</div><div class="lbl">haut rendement</div></div>
+          <div class="summary-stat"><div class="val" id="sumLow">0</div><div class="lbl">&agrave; retravailler</div></div>
+        </div>
+      </div>
+      <div class="boost-box boost-high" id="boostHigh"><strong>&#x2705; Excellent !</strong> Vos actions &agrave; haut rendement sont pr&ecirc;tes. Lancez-les et inspirez-vous de leur structure pour enrichir les autres.</div>
+      <div class="boost-box boost-mid" id="boostMid"><strong>&#x26A1; Des actions &agrave; enrichir.</strong> Cliquez sur &laquo; D&eacute;tails &raquo; pour identifier les niveaux faibles :<ul>
+        <li><strong>Individu faible :</strong> Comment en faire une opportunit&eacute; d'apprentissage ?</li>
+        <li><strong>&Eacute;quipe faible :</strong> Comment impliquer le collectif dans la conception ?</li>
+        <li><strong>Organisation faible :</strong> Comment relier aux objectifs strat&eacute;giques ?</li>
+        <li><strong>&Eacute;cosyst&egrave;me faible :</strong> Comment faire rayonner au-del&agrave; de vos murs ?</li></ul></div>
+      <div class="boost-box boost-low" id="boostLow"><strong>&#x1F534; Attention :</strong> Certaines actions mobilisent de l'&eacute;nergie sans effet multiplicateur. Retravaillez-les avant de les lancer.</div>
+      <div class="detail-panel" id="detailPanel">
+        <h3 style="font-family:'DM Serif Display',serif;font-size:17px;color:var(--gray-900);margin-bottom:12px;" id="detailTitle">D&eacute;tails</h3>
+        <div class="detail-context"><label style="font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.5px;color:var(--gray-500);display:block;margin-bottom:4px;">Contexte</label><textarea id="detailContext" placeholder="Pourquoi cette action ? Quel probl&egrave;me r&eacute;sout-elle ?"></textarea></div>
+        <div class="detail-grid">
+          <div class="detail-item di-1"><label>&#x1F331; Individu</label><textarea id="det1" placeholder="Comp&eacute;tences, motivation, sens..."></textarea></div>
+          <div class="detail-item di-2"><label>&#x1F465; &Eacute;quipe</label><textarea id="det2" placeholder="Coh&eacute;sion, partage, polyvalence..."></textarea></div>
+          <div class="detail-item di-3"><label>&#x1F3E2; Organisation</label><textarea id="det3" placeholder="Innovation, performance, processus..."></textarea></div>
+          <div class="detail-item di-4"><label>&#x1F30D; &Eacute;cosyst&egrave;me</label><textarea id="det4" placeholder="Clients, partenaires, soci&eacute;t&eacute;..."></textarea></div>
+        </div>
+        <div style="margin-top:12px;text-align:right;"><button class="btn btn-ghost btn-sm" onclick="closeDetail()">Fermer</button></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card no-print">
+    <div class="card-header">
+      <div class="icon" style="background:var(--blue-light);color:var(--blue);">&#x1F4BE;</div>
+      <div><h2>Exporter la matrice</h2><div class="subtitle">Imprimez ou t&eacute;l&eacute;chargez en Word</div></div>
+    </div>
+    <div class="card-body">
+      <div class="btn-row">
+        <button class="btn btn-ghost" onclick="window.print()">&#x1F5A8; Imprimer / PDF</button>
+        <button class="btn btn-export" onclick="exportWord()">&#x1F4C4; T&eacute;l&eacute;charger en Word (.doc)</button>
+        <button class="btn btn-danger" onclick="clearAll()">&#x1F5D1; Tout effacer</button>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="footer">Matrice de Rendement Multiple (MRM) &mdash; Outil du <strong>Management R&eacute;g&eacute;n&eacute;ratif</strong><br>Chapitre 6 : Permaculture organisationnelle &mdash; Benjamin Chaminade</div>
+
+<script>
+let actions=[];let selectedIdx=-1;
+function addAction(){const input=document.getElementById('newActionInput');const name=input.value.trim();if(!name){input.focus();return;}actions.push({name,scores:[0,0,0,0],comments:['','','',''],context:'',date:new Date().toISOString().split('T')[0]});input.value='';renderMatrix();input.focus();}
+function removeAction(idx){actions.splice(idx,1);if(selectedIdx===idx){selectedIdx=-1;closeDetail();}else if(selectedIdx>idx)selectedIdx--;renderMatrix();}
+function updateScore(idx,level,value){actions[idx].scores[level]=parseInt(value);renderMatrix();}
+function getTotal(a){return a.scores.reduce((s,v)=>s+v,0);}
+function getVC(t){return t>=16?'high':t>=12?'mid':'low';}
+function getVL(t){return t>=16?'Lancer':t>=12?'Enrichir':'Retravailler';}
+function escH(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+
+function renderMatrix(){
+  const table=document.getElementById('matrixTable'),empty=document.getElementById('emptyState'),summary=document.getElementById('summaryPanel'),tbody=document.getElementById('matrixBody');
+  if(actions.length===0){table.style.display='none';empty.style.display='block';summary.style.display='none';['boostHigh','boostMid','boostLow'].forEach(id=>document.getElementById(id).classList.remove('visible'));return;}
+  table.style.display='table';empty.style.display='none';summary.style.display='flex';
+  const sc=['sel-ind','sel-equ','sel-org','sel-eco'];
+  tbody.innerHTML=actions.map((a,idx)=>{const t=getTotal(a),vc=getVC(t),vl=getVL(t),mH=28;
+    return `<tr>
+      <td><input class="action-name-input" value="${escH(a.name)}" onchange="actions[${idx}].name=this.value"/><br><button class="btn btn-ghost btn-sm no-print" style="margin-top:4px;font-size:11px;" onclick="toggleDetail(${idx})">${selectedIdx===idx?'&#x25BC; Masquer':'&#x25B6; D\u00e9tails'}</button></td>
+      ${a.scores.map((s,l)=>`<td><select class="${sc[l]}" onchange="updateScore(${idx},${l},this.value)">${[0,1,2,3,4,5].map(v=>`<option value="${v}"${v===s?' selected':''}>${v}</option>`).join('')}</select></td>`).join('')}
+      <td class="cell-total total-${vc}">${t}<span style="font-size:12px;font-weight:400;opacity:.5;">/20</span></td>
+      <td><span class="verdict-badge vb-${vc}">${vl}</span></td>
+      <td><div class="bar-mini">${a.scores.map((s,i)=>`<div class="bar-segment bar-${i+1}" style="height:${(s/5)*mH}px;" title="${['Individu','Equipe','Org','Eco'][i]}: ${s}"></div>`).join('')}</div></td>
+      <td class="no-print"><button class="del-btn" onclick="removeAction(${idx})" title="Supprimer">&#x2715;</button></td>
+    </tr>`;}).join('');
+  const totals=actions.map(getTotal),avg=(totals.reduce((a,b)=>a+b,0)/totals.length).toFixed(1);
+  document.getElementById('sumCount').textContent=actions.length;
+  document.getElementById('sumAvg').textContent=avg+'/20';
+  document.getElementById('sumBest').textContent=Math.max(...totals)+'/20';
+  document.getElementById('sumHigh').textContent=totals.filter(t=>t>=16).length;
+  document.getElementById('sumLow').textContent=totals.filter(t=>t<12).length;
+  document.getElementById('boostHigh').classList.toggle('visible',totals.filter(t=>t>=16).length>0&&totals.filter(t=>t<12).length===0);
+  document.getElementById('boostMid').classList.toggle('visible',totals.some(t=>t>=12&&t<16));
+  document.getElementById('boostLow').classList.toggle('visible',totals.filter(t=>t<12).length>0);
+}
+
+function toggleDetail(idx){const panel=document.getElementById('detailPanel');if(selectedIdx===idx){closeDetail();return;}if(selectedIdx>=0)saveDetail();selectedIdx=idx;const a=actions[idx];document.getElementById('detailTitle').textContent='\u{1F4DD} D\u00e9tails : '+a.name;document.getElementById('detailContext').value=a.context||'';for(let i=0;i<4;i++)document.getElementById('det'+(i+1)).value=a.comments[i]||'';panel.classList.add('visible');renderMatrix();}
+function saveDetail(){if(selectedIdx<0||selectedIdx>=actions.length)return;const a=actions[selectedIdx];a.context=document.getElementById('detailContext').value;for(let i=0;i<4;i++)a.comments[i]=document.getElementById('det'+(i+1)).value;}
+function closeDetail(){saveDetail();selectedIdx=-1;document.getElementById('detailPanel').classList.remove('visible');renderMatrix();}
+function clearAll(){if(actions.length===0)return;if(confirm('Supprimer toutes les actions ?')){actions=[];selectedIdx=-1;closeDetail();renderMatrix();}}
+
+function exportWord(){
+  if(actions.length===0){alert('Ajoutez au moins une action.');return;}
+  saveDetail();
+  const today=new Date().toLocaleDateString('fr-FR');
+  const totals=actions.map(getTotal),avg=(totals.reduce((a,b)=>a+b,0)/totals.length).toFixed(1);
+  const vt=t=>t>=16?'LANCER':t>=12?'ENRICHIR':'RETRAVAILLER';
+  const vco=t=>t>=16?'#2E7D32':t>=12?'#EF6C00':'#C62828';
+  let detHtml='';
+  actions.forEach(a=>{const t=getTotal(a);if(a.context||a.comments.some(c=>c)){const lb=['Individu','Equipe','Organisation','Ecosysteme'];
+    detHtml+=`<h3 style="color:#1B5E20;margin-top:20px;font-size:14px;border-bottom:1px solid #ddd;padding-bottom:4px;">${escH(a.name)} &mdash; ${t}/20</h3>`;
+    if(a.context)detHtml+=`<p style="font-size:12px;margin:6px 0;"><strong>Contexte :</strong> ${escH(a.context)}</p>`;
+    a.comments.forEach((c,j)=>{if(c)detHtml+=`<p style="font-size:12px;margin:4px 0;"><strong>${lb[j]} (${a.scores[j]}/5) :</strong> ${escH(c)}</p>`;});}});
+
+  const html=`<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40">
+<head><meta charset="utf-8"><title>MRM</title>
+<!--[if gte mso 9]><xml><w:WordDocument><w:View>Print</w:View></w:WordDocument></xml><![endif]-->
+<style>
+@page{size:landscape;margin:2cm}
+body{font-family:Calibri,sans-serif;color:#424242;line-height:1.5}
+h1{font-size:22px;color:#1B5E20;border-bottom:3px solid #4CAF50;padding-bottom:6px;margin-bottom:4px}
+h2{font-size:16px;color:#2E7D32;margin-top:20px;margin-bottom:8px}
+.sub{font-size:12px;color:#757575;margin-bottom:16px}
+table{border-collapse:collapse;width:100%;margin:10px 0}
+.mx th{background:#1B5E20;color:white;padding:10px 8px;text-align:center;font-size:11px;text-transform:uppercase;letter-spacing:.5px}
+.mx th:first-child{text-align:left}
+.mx td{padding:8px;border-bottom:1px solid #E0E0E0;text-align:center;font-size:13px}
+.mx td:first-child{text-align:left;font-weight:600}
+.tc{font-size:18px;font-weight:700}
+.vd{display:inline-block;padding:3px 10px;border-radius:20px;font-size:10px;font-weight:700;text-transform:uppercase}
+.st td{padding:8px 16px;font-size:13px}
+.sv{font-size:20px;font-weight:700;color:#1B5E20}
+.ft{margin-top:30px;font-size:10px;color:#999;text-align:center;border-top:1px solid #ddd;padding-top:8px}
+</style></head><body>
+<h1>MATRICE DE RENDEMENT MULTIPLE (MRM)</h1>
+<div class="sub">Management R&eacute;g&eacute;n&eacute;ratif &mdash; Chapitre 6 : Permaculture organisationnelle &mdash; G&eacute;n&eacute;r&eacute;e le ${today}</div>
+<h2>La Matrice</h2>
+<table class="mx"><tr>
+<th style="min-width:160px;">Action envisag&eacute;e</th>
+<th style="background:#E65100;">&#x1F331; IND</th>
+<th style="background:#1565C0;">&#x1F465; EQU</th>
+<th style="background:#6A1B9A;">&#x1F3E2; ORG</th>
+<th style="background:#00695C;">&#x1F30D; ECO</th>
+<th>TOTAL</th><th>VERDICT</th></tr>
+${actions.map(a=>{const t=getTotal(a);return `<tr>
+<td>${escH(a.name)}</td>
+<td style="font-weight:700;color:#E65100;">${a.scores[0]}/5</td>
+<td style="font-weight:700;color:#1565C0;">${a.scores[1]}/5</td>
+<td style="font-weight:700;color:#6A1B9A;">${a.scores[2]}/5</td>
+<td style="font-weight:700;color:#00695C;">${a.scores[3]}/5</td>
+<td class="tc" style="color:${vco(t)};">${t}/20</td>
+<td><span class="vd" style="background:${vco(t)}20;color:${vco(t)};border:1px solid ${vco(t)};">${vt(t)}</span></td></tr>`;}).join('')}</table>
+
+<h2>Synth&egrave;se</h2>
+<table class="st"><tr>
+<td><span class="sv">${actions.length}</span><br>actions</td>
+<td><span class="sv">${avg}/20</span><br>score moyen</td>
+<td><span class="sv">${Math.max(...totals)}/20</span><br>meilleur</td>
+<td><span class="sv" style="color:#2E7D32;">${totals.filter(t=>t>=16).length}</span><br>haut rendement</td>
+<td><span class="sv" style="color:#C62828;">${totals.filter(t=>t<12).length}</span><br>&agrave; retravailler</td></tr></table>
+
+<h2>Grille d'interpr&eacute;tation</h2>
+<table>
+<tr><td style="padding:6px;font-weight:700;color:#2E7D32;">16-20</td><td style="padding:6px;">Action &agrave; haut rendement multiple &mdash; Lancez sans h&eacute;siter</td></tr>
+<tr><td style="padding:6px;font-weight:700;color:#EF6C00;">12-15</td><td style="padding:6px;">Action correcte mais perfectible &mdash; Identifiez les niveaux faibles</td></tr>
+<tr><td style="padding:6px;font-weight:700;color:#C62828;">&lt; 12</td><td style="padding:6px;">Action sous-optimis&eacute;e &mdash; Retravaillez avant de lancer</td></tr></table>
+
+${detHtml?`<h2>D&eacute;tails et commentaires</h2>${detHtml}`:''}
+
+<div class="ft">Matrice de Rendement Multiple (MRM) &mdash; Management R&eacute;g&eacute;n&eacute;ratif &mdash; Benjamin Chaminade<br>
+&laquo; Avant, je lan&ccedil;ais dix initiatives qui servaient chacune un objectif. Maintenant, j'en lance trois qui servent chacune quatre objectifs. &raquo;</div>
+</body></html>`;
+
+  const blob=new Blob(['\ufeff'+html],{type:'application/msword'});
+  const url=URL.createObjectURL(blob);
+  const a2=document.createElement('a');a2.href=url;
+  a2.download='MRM_Matrice_Rendement_Multiple_'+new Date().toISOString().split('T')[0]+'.doc';
+  a2.click();URL.revokeObjectURL(url);
+}
+
+renderMatrix();
+</script>
+</body>
+</html>
